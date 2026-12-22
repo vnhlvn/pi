@@ -896,7 +896,7 @@ no Pi) and puts back the user defaults it wrote.
 
 The bar's first item, after the window buttons and before Home and the switcher, is Back and Forward, as Finder's and
 Safari's: one group of two buttons (`PageHistory.swift`, with the History menu; the mouse's side buttons:
-`SideButtons.swift`), always shown and disabled where there is nowhere to go. They move the window's page through its
+`SideButtons.swift`), shown unless hidden in Settings (below) and disabled where there is nowhere to go. They move the window's page through its
 history inside its Pi, the person's Back that a browser's button gives, which Pi Roam's page already follows (an open
 sheet closes first): WebKit's back-forward list, one item at a time as WebKit's own Back, but only to a page of the Pi
 on its origin now (`PageRoute.isPage`, `PiWindowModel.step`, `go`). Every sign-in leaves `/_pi-roam/signed-in` in the
@@ -934,6 +934,14 @@ PiWindow.swift): the view graph keeps a strong one past a switch and a close, an
 - **The page keeps clear** of the group and of Home as of the switcher (`ToolbarControl.swift`): the regions
   `back-forward` and `home`, the titlebar area after the last control.
 - No history menu on a long press yet: Pi Roam's documents are all titled "Pi Roam", so a list of them would say nothing.
+
+## Settings
+
+**Pi Roam › Settings…** (⌘,; `ToolbarSettings.swift`) says what every window's bar shows: **Show Back and Forward**
+(`showsBackForward`, on by default) and where the **Pi switcher** is (`piSwitcherPlace`: `leading`, the default,
+`trailing` or `hidden`). A change shows at once in the open windows, the page's titlebar area taking the room. Hidden,
+Back and Forward stay in the History menu, on its keys and on the mouse's side buttons, and the Pis in the Dock's menu
+and the menu bar item.
 
 ## Reload
 

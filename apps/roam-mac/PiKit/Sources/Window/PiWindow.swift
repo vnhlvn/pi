@@ -61,6 +61,9 @@ public struct PiWindow: View {
 	/// The app's downloads (the app gives them), if any.
 	@Environment(Downloads.self) private var downloads: Downloads?
 	@Environment(\.openWindow) private var openWindow
+	/// What the bar shows, as the person chose it (ToolbarSettings.swift).
+	@AppStorage(ToolbarSettings.backForwardKey) private var showsBackForward = true
+	@AppStorage(ToolbarSettings.piSwitcherKey) private var piSwitcher = PiSwitcherPlace.leading
 
 	/// The window whose value is `value`.
 	public init(value: Binding<Value>) {
@@ -75,7 +78,11 @@ public struct PiWindow: View {
 		let link = linked?.pi == value.pi ? linked : nil
 		PiPage(pi: value.pi, route: $routes[value.pi], linkedRoute: link?.route, windowPage: windowPage)
 			.id(PageIdentity(pi: value.pi, link: link?.id))
-			.toolbar { WindowToolbar(windowPage: windowPage, value: $value, downloads: downloads) }
+			.toolbar {
+				WindowToolbar(
+					windowPage: windowPage, value: $value, downloads: downloads,
+					settings: ToolbarSettings(showsBackForward: showsBackForward, piSwitcher: piSwitcher))
+			}
 			.toolbar(removing: .title)
 			.toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
 			// A Pi of this Mac is named by its identity, a Radius Pi by its listing while the directory has it.
@@ -166,6 +173,9 @@ final class WindowPage {
 
 /// The window's bar, from its leading edge: Back and Forward, Home, the Pi switcher, then the flexible space; at its
 /// trailing edge, Downloads once the app has a download.
+///
+/// The person may hide Back and Forward, and hide the switcher or have it at the trailing edge, before Downloads
+/// (`settings`).
 struct WindowToolbar: ToolbarContent {
 	/// The page the window shows.
 	let windowPage: WindowPage
@@ -173,12 +183,21 @@ struct WindowToolbar: ToolbarContent {
 	@Binding var value: PiWindow.Value
 	/// The app's downloads, if any.
 	let downloads: Downloads?
+	/// What the person chose to show.
+	var settings = ToolbarSettings()
 
 	var body: some ToolbarContent {
-		ToolbarItem(placement: .navigation) { BackForwardControl(windowPage: windowPage) }
+		if settings.showsBackForward {
+			ToolbarItem(placement: .navigation) { BackForwardControl(windowPage: windowPage) }
+		}
 		ToolbarItem(placement: .navigation) { HomeControl(windowPage: windowPage) }
-		ToolbarItem(placement: .navigation) { PiSwitcher(value: $value) }
+		if settings.piSwitcher == .leading {
+			ToolbarItem(placement: .navigation) { PiSwitcher(value: $value) }
+		}
 		ToolbarSpacer(.flexible)
+		if settings.piSwitcher == .trailing {
+			ToolbarItem(placement: .primaryAction) { PiSwitcher(value: $value, control: .piSwitcherTrailing) }
+		}
 		if let downloads, !downloads.items.isEmpty {
 			ToolbarItem(placement: .primaryAction) { DownloadsControl(downloads: downloads, window: value.window) }
 		}

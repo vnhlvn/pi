@@ -432,6 +432,34 @@
     "Stopping": {
       "comment": "A Pi's state while the app stops it: what VoiceOver and the help say of its row in the menu bar item's menu",
       "extractionState": "manual"
+    },
+    "Show Back and Forward": {
+      "comment": "The Settings window: a switch, whether the window's bar has the Back and Forward buttons",
+      "extractionState": "manual"
+    },
+    "Pi switcher": {
+      "comment": "The Settings window: where the window's bar has the Pi switcher; the choices are Left, Right and Hidden",
+      "extractionState": "manual"
+    },
+    "Left": {
+      "comment": "The Settings window: the Pi switcher at the leading edge of the window's bar",
+      "extractionState": "manual"
+    },
+    "Right": {
+      "comment": "The Settings window: the Pi switcher at the trailing edge of the window's bar",
+      "extractionState": "manual"
+    },
+    "Hidden": {
+      "comment": "The Settings window: no Pi switcher in the window's bar",
+      "extractionState": "manual"
+    },
+    "Toolbar": {
+      "comment": "The Settings window: heads the settings of the window's bar",
+      "extractionState": "manual"
+    },
+    "When hidden, use the History menu to go back and forward, and the Dock or menu bar icon to switch Pis.": {
+      "comment": "The Settings window: under the toolbar's settings, where to find what is hidden",
+      "extractionState": "manual"
     }
   },
   "version": "1.0"

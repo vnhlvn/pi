@@ -1,6 +1,6 @@
 // The Pi switcher: a toolbar menu at the window's leading edge, after the window buttons, Back and Forward and Home
-// (`ToolbarItem(placement: .navigation)`, PiWindow.swift), always shown, also with one Pi: the window's Pi's state dot,
-// its name and a chevron. It opens the menu of Pis (PiMenuContent.swift) with the window's Pi checked: a pick switches
+// (`ToolbarItem(placement: .navigation)`, PiWindow.swift), also with one Pi, unless the person moved it to the
+// trailing edge or hid it (ToolbarSettings.swift): the window's Pi's state dot, its name and a chevron. It opens the menu of Pis (PiMenuContent.swift) with the window's Pi checked: a pick switches
 // the window to that Pi; ⌥ held as it is picked opens it in a new window instead. It is the bar's, above the page and
 // its cover, so a window whose Pi does not answer can switch.
 //
@@ -16,6 +16,8 @@ import SwiftUI
 /// The switcher of the window whose value is `value`.
 struct PiSwitcher: View {
 	@Binding var value: PiWindow.Value
+	/// The control it is in the bar: the one of its edge.
+	var control = ToolbarControl.piSwitcher
 	/// The app's directory of Pis (the app gives it), if any.
 	@Environment(PiDirectory.self) private var directory: PiDirectory?
 	@Environment(\.openPi) private var openPi
@@ -51,7 +53,7 @@ struct PiSwitcher: View {
 			.padding(.leading, 4)
 		}
 		.menuIndicator(.hidden)
-		.toolbarControl(.piSwitcher)
+		.toolbarControl(control)
 		.accessibilityLabel(Text("Switch Pi", bundle: .module))
 		.accessibilityValue(Text(verbatim: Self.value(name, pi?.state ?? .unknown)))
 	}

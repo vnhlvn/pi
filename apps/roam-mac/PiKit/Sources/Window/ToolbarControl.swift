@@ -17,11 +17,13 @@ enum ToolbarControl: String, CaseIterable {
 	case home
 	/// The Pi switcher, named as Radius's shell names its own.
 	case piSwitcher = "pi-switcher"
+	/// The Pi switcher at the bar's trailing edge, where the person moved it (ToolbarSettings.swift).
+	case piSwitcherTrailing = "pi-switcher-trailing"
 	/// The Downloads button, at the bar's trailing edge.
 	case downloads
 
 	/// Whether it sits at the bar's trailing edge, the titlebar area ending before it.
-	var isTrailing: Bool { self == .downloads }
+	var isTrailing: Bool { self == .piSwitcherTrailing || self == .downloads }
 
 	/// The identifier of its marker view.
 	fileprivate var identifier: NSUserInterfaceItemIdentifier { NSUserInterfaceItemIdentifier(rawValue) }

@@ -292,6 +292,55 @@ extension OnScreen {
 			#expect(tracker.current?.titlebarArea.minX == regions[3].rect.maxX + SafeAreas.gap)
 		}
 
+		@Test(arguments: [
+			(ToolbarSettings(showsBackForward: false), ["window-controls", "home", "pi-switcher"]),
+			(ToolbarSettings(piSwitcher: .hidden), ["window-controls", "back-forward", "home"]),
+			(
+				ToolbarSettings(showsBackForward: false, piSwitcher: .trailing),
+				["window-controls", "home", "pi-switcher-trailing"]
+			),
+			(ToolbarSettings(showsBackForward: false, piSwitcher: .hidden), ["window-controls", "home"]),
+		])
+		func `the bar shows what the person chose, the titlebar area taking the room`(
+			settings: ToolbarSettings, ids: [String]
+		) async throws {
+			let directory = PiDirectory(sources: [StandInSource(.loaded([.standIn("dev")]))])
+			let window = windowWithButtons()
+			func root(_ settings: ToolbarSettings) -> some View {
+				Color.clear
+					.toolbar {
+						WindowToolbar(
+							windowPage: WindowPage(), value: .constant(PiWindow.Value(pi: .local(name: "dev"))),
+							downloads: nil, settings: settings)
+					}
+					.toolbar(removing: .title)
+					.environment(directory)
+			}
+			let host = NSHostingController(rootView: root(ToolbarSettings()))
+			host.sceneBridgingOptions = [.toolbars]
+			window.contentViewController = host
+			window.setContentSize(CGSize(width: 800, height: 400))
+			window.orderBack(nil)
+			defer {
+				window.orderOut(nil)
+				window.contentViewController = nil
+			}
+			let (tracker, _) = following(window)
+			defer { tracker.detach() }
+			try await until("the default bar laid out and measured") { tracker.current?.regions.count == 4 }
+			let height = try #require(tracker.current?.titlebarArea.height)
+			// Changed while the window is open, as the Settings window does.
+			host.rootView = root(settings)
+			try await until("the chosen bar laid out and measured") {
+				guard let areas = tracker.current, areas.regions.map(\.id) == ids else { return false }
+				let trailing = areas.regions.first { $0.id == "pi-switcher-trailing" }
+				let leading = areas.regions.last { $0.id != "pi-switcher-trailing" }
+				return areas.titlebarArea.minX == leading.map { $0.rect.maxX + SafeAreas.gap }
+					&& areas.titlebarArea.maxX == trailing.map { $0.rect.minX - SafeAreas.gap } ?? 800
+			}
+			#expect(tracker.current?.titlebarArea.height == height)
+		}
+
 		@Test func `Downloads comes at the bar's trailing end with a download, the titlebar area ending before it`()
 			async throws
 		{

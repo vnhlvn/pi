@@ -56,5 +56,7 @@ struct PiApp: App {
 			DownloadsCommands(downloads: delegate.downloads)
 			HistoryCommands()
 		}
+		// Pi Roam › Settings… (⌘,): what the windows' bar shows.
+		Settings { SettingsView() }
 	}
 }
