@@ -21,6 +21,10 @@
  * over them. */
 :root {
 	--semantic-font-family-ui: var(--primitive-font-family-sans-serif);
+	/* Rail and sidebar rows use ui-secondary (500) for their base weight and ui-selected (550) for the active row.
+	 * Drop them one step each so the sidebar reads lighter, closer to regular-weight sidebars (e.g. Grok). */
+	--semantic-typography-ui-secondary-font-weight: var(--primitive-font-weight-400);
+	--semantic-font-weight-ui-selected: var(--primitive-font-weight-500);
 }
 
 /* The hint of a pending two-step key (`KeyHint`, api/v1/web/pending-key.ts): a small note at the window's bottom centre,
